@@ -124,7 +124,7 @@ export default async function BookingDetailPage({
         </div>
       )}
 
-      <BookingActions bookingId={booking.id} />
+      <BookingActions bookingId={booking.id} hasCalendarEvent={!!booking.google_calendar_event_id} />
     </div>
   );
 }

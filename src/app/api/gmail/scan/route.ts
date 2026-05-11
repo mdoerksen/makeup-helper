@@ -1,6 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { supabase } from "@/lib/supabase";
-import { getGmailClient, extractBody, type MessagePartLike } from "@/lib/gmailClient";
+import { getGmailClient, extractBody, MessagePartLike } from "@/lib/gmailClient";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
@@ -11,9 +11,36 @@ Given an email subject and snippet, answer with a single JSON object:
 { "is_booking_related": boolean, "needs_reply": boolean }
 
 "is_booking_related" = true if the email is about a booking, appointment, inquiry, contract, or client.
-"needs_reply" = true if the LAST message in the thread was NOT from the makeup artist (i.e., a client sent something that hasn't been replied to yet).
+"needs_reply" = true if the last message in the thread was from a client (not the makeup artist) and hasn't been replied to.
 
 Only return JSON.`;
+
+type GmailPart = {
+  mimeType?: string | null;
+  filename?: string | null;
+  body?: { attachmentId?: string | null; data?: string | null; size?: number } | null;
+  parts?: GmailPart[] | null;
+};
+
+function findAttachments(parts: GmailPart[]): { filename: string; attachmentId: string; mimeType: string }[] {
+  const attachments: { filename: string; attachmentId: string; mimeType: string }[] = [];
+  for (const part of parts) {
+    if (part.filename && part.body?.attachmentId) {
+      const mime = part.mimeType ?? "";
+      if (mime === "application/pdf" || mime.startsWith("image/")) {
+        attachments.push({
+          filename: part.filename,
+          attachmentId: part.body.attachmentId,
+          mimeType: mime,
+        });
+      }
+    }
+    if (part.parts) {
+      attachments.push(...findAttachments(part.parts));
+    }
+  }
+  return attachments;
+}
 
 export async function POST() {
   const { userId } = await auth();
@@ -26,11 +53,9 @@ export async function POST() {
     return NextResponse.json({ error: "Gmail not connected" }, { status: 400 });
   }
 
-  // Get the user's email address
   const profile = await gmail.users.getProfile({ userId: "me" });
   const myEmail = profile.data.emailAddress ?? "";
 
-  // Fetch up to 200 threads from inbox
   const threadsRes = await gmail.users.threads.list({
     userId: "me",
     maxResults: 200,
@@ -44,7 +69,6 @@ export async function POST() {
   for (const threadItem of threadItems) {
     if (!threadItem.id) continue;
 
-    // Skip if already processed
     const { data: existing } = await supabase
       .from("email_threads")
       .select("id")
@@ -72,20 +96,27 @@ export async function POST() {
       const fromHeader = headers.find((h) => h.name?.toLowerCase() === "from")?.value ?? "";
       const dateHeader = headers.find((h) => h.name?.toLowerCase() === "date")?.value ?? "";
 
-      // Parse from name and email
       const fromMatch = fromHeader.match(/^(.*?)\s*<(.+?)>$/) ?? [];
       const fromName = fromMatch[1]?.trim().replace(/^["']|["']$/g, "") ?? fromHeader;
       const fromEmail = fromMatch[2] ?? fromHeader;
 
       const snippet = firstMessage.snippet ?? "";
-      const body = extractBody((firstMessage.payload ?? {}) as MessagePartLike);
+      const body = extractBody(firstMessage.payload as MessagePartLike ?? {});
 
-      // Check if last message was from someone else (needs reply)
       const lastHeaders = lastMessage.payload?.headers ?? [];
       const lastFrom = lastHeaders.find((h) => h.name?.toLowerCase() === "from")?.value ?? "";
       const needsReply = !lastFrom.toLowerCase().includes(myEmail.toLowerCase());
 
-      // Classify with AI (cheap gpt-4o-mini call)
+      // Detect PDF/PNG attachments across all messages in the thread
+      const allAttachments: { filename: string; attachmentId: string; mimeType: string }[] = [];
+      for (const message of messages) {
+        if (message.payload?.parts) {
+          allAttachments.push(...findAttachments(message.payload.parts as GmailPart[]));
+        }
+      }
+      const hasContract = allAttachments.length > 0;
+
+      // Classify with AI
       const classification = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
@@ -110,6 +141,8 @@ export async function POST() {
         body: body.slice(0, 5000),
         received_at: dateHeader ? new Date(dateHeader).toISOString() : null,
         needs_reply: needsReply && cls.needs_reply,
+        has_contract: hasContract,
+        attachment_ids: allAttachments.map((a) => a.attachmentId),
         processed: true,
       });
 

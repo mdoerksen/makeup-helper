@@ -6,7 +6,7 @@ import "./globals.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
 export const metadata: Metadata = {
-  title: "Glam Planner",
+  title: "Makeup Assistant",
   description: "Makeup artist booking & inbox manager",
 };
 

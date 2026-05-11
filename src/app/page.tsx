@@ -12,7 +12,7 @@ export default async function Home() {
         <div className="space-y-2">
           <div className="text-4xl">💄</div>
           <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
-            Glam Planner
+            Makeup Assistant
           </h1>
           <p className="text-stone-500 text-sm leading-relaxed">
             Your inbox, contracts, and calendar — organized in one place.

@@ -8,7 +8,8 @@ const navItems = [
   { href: "/dashboard", label: "Overview", icon: "✦" },
   { href: "/dashboard/inbox", label: "Inbox", icon: "✉" },
   { href: "/dashboard/bookings", label: "Bookings", icon: "📅" },
-  { href: "/dashboard/parse", label: "Parse Message", icon: "✨" },
+  { href: "/dashboard/deposits", label: "Deposits", icon: "💰" },
+  { href: "/dashboard/parse", label: "Parse", icon: "✨" },
 ];
 
 export default function DashboardLayout({
@@ -24,8 +25,8 @@ export default function DashboardLayout({
       <header className="bg-white border-b border-stone-100 sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-lg">💄</span>
-            <span className="font-semibold text-stone-900 text-sm">Glam Planner</span>
+            <span className="text-lg"></span>
+            <span className="font-semibold text-stone-900 text-sm">Makeup Assistant</span>
           </div>
           <UserButton />
         </div>

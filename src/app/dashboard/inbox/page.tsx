@@ -11,6 +11,7 @@ type Thread = {
   snippet: string | null;
   received_at: string | null;
   needs_reply: boolean;
+  has_contract: boolean;
   booking_id: string | null;
   processed: boolean;
 };
@@ -18,6 +19,8 @@ type Thread = {
 export default function InboxPage() {
   const [connected, setConnected] = useState<boolean | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [extractingAll, setExtractingAll] = useState(false);
+  const [extractResult, setExtractResult] = useState<{ created: number } | null>(null);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [filter, setFilter] = useState<"all" | "needs_reply">("needs_reply");
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +60,23 @@ export default function InboxPage() {
       setError(e instanceof Error ? e.message : "Something went wrong");
     } finally {
       setScanning(false);
+    }
+  }
+
+  async function extractAll() {
+    setExtractingAll(true);
+    setExtractResult(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/gmail/extract-all", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Extraction failed");
+      setExtractResult({ created: data.created });
+      await fetchThreads();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong");
+    } finally {
+      setExtractingAll(false);
     }
   }
 
@@ -106,13 +126,38 @@ export default function InboxPage() {
         </div>
 
         {connected && (
-          <button
-            onClick={scanInbox}
-            disabled={scanning}
-            className="w-full border border-stone-200 text-stone-700 rounded-xl py-2.5 text-sm font-medium hover:bg-stone-50 disabled:opacity-50 transition-colors"
-          >
-            {scanning ? "Scanning your inbox..." : "Scan inbox for booking emails"}
-          </button>
+          <div className="space-y-2">
+            <button
+              onClick={scanInbox}
+              disabled={scanning || extractingAll}
+              className="w-full border border-stone-200 text-stone-700 rounded-xl py-2.5 text-sm font-medium hover:bg-stone-50 disabled:opacity-50 transition-colors"
+            >
+              {scanning ? "Scanning your inbox..." : "Scan inbox for booking emails"}
+            </button>
+
+            {threads.length > 0 && (
+              <button
+                onClick={extractAll}
+                disabled={extractingAll || scanning}
+                className="w-full bg-stone-900 text-white rounded-xl py-2.5 text-sm font-medium hover:bg-stone-800 disabled:opacity-50 transition-colors"
+              >
+                {extractingAll
+                  ? "Extracting all bookings... (this may take a minute)"
+                  : "Extract all bookings at once"}
+              </button>
+            )}
+
+            {extractResult && (
+              <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3 text-center">
+                <p className="text-sm font-medium text-emerald-800">
+                  ✓ {extractResult.created} booking{extractResult.created !== 1 ? "s" : ""} created
+                </p>
+                <p className="text-xs text-emerald-600 mt-0.5">
+                  Emails with contracts → confirmed · Inquiries only → pending
+                </p>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
@@ -228,12 +273,15 @@ function ThreadCard({
               <p className="text-xs text-stone-400 truncate mt-0.5">{thread.snippet}</p>
             )}
           </div>
-          <div className="text-right shrink-0">
-            <p className="text-xs text-stone-400">{timeAgo(thread.received_at)}</p>
-            {thread.booking_id && (
-              <span className="text-xs text-emerald-600">✓ Booked</span>
-            )}
-          </div>
+                  <div className="text-right shrink-0 space-y-0.5">
+                    <p className="text-xs text-stone-400">{timeAgo(thread.received_at)}</p>
+                    {thread.has_contract && (
+                      <span className="block text-xs text-blue-600">📄 Contract</span>
+                    )}
+                    {thread.booking_id && (
+                      <span className="block text-xs text-emerald-600">✓ Extracted</span>
+                    )}
+                  </div>
         </div>
       </button>
 
