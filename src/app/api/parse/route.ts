@@ -6,20 +6,29 @@ const pdf = require("pdf-parse");
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-const SYSTEM_PROMPT = `You are a booking assistant for a makeup artist. Extract booking details from the provided text or contract.
+const SYSTEM_PROMPT = `You are a booking assistant for a makeup artist (makeup only, no hair).
 
-Return a JSON object with these fields (use null for anything not found):
+Pricing rules for duration:
+- Bride: 60 minutes
+- Each bridesmaid or mother: 45 minutes
+- If no bride is mentioned, assume all people are bridesmaids/mothers (45 min each)
+- Total duration = (num_brides × 60) + (remaining people × 45)
+
+Extract booking details and return a JSON object (use null for anything not found):
 {
   "client_name": string | null,
   "client_email": string | null,
   "client_phone": string | null,
-  "service_type": string | null,  // e.g. "Bridal makeup", "Editorial", "Special occasion"
-  "event_date": string | null,     // ISO format: YYYY-MM-DD
-  "event_time": string | null,     // 24h format: HH:MM
+  "service_type": string | null,      // e.g. "Bridal makeup", "Special occasion makeup"
+  "event_date": string | null,         // ISO format: YYYY-MM-DD
+  "event_time": string | null,         // 24h format: HH:MM — the START time for makeup
   "location": string | null,
-  "price": string | null,          // numeric string, e.g. "350"
-  "deposit_amount": string | null, // numeric string
-  "notes": string | null           // any other relevant info
+  "price": string | null,              // numeric string e.g. "350"
+  "deposit_amount": string | null,
+  "num_people": number | null,         // total number of people getting makeup
+  "num_brides": number | null,         // number of brides (usually 0 or 1)
+  "duration_minutes": number | null,   // calculated total duration in minutes
+  "notes": string | null               // full timeline if provided, ready-by time, special requests
 }
 
 Only return valid JSON. No explanation or markdown.`;

@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BookingActions } from "./BookingActions";
+import { IconDocument, IconPhoto } from "@/components/Icons";
 
 export default async function BookingDetailPage({
   params,
@@ -26,6 +27,15 @@ export default async function BookingDetailPage({
     .select("*")
     .eq("booking_id", id);
 
+  const durationLabel = (() => {
+    if (booking.duration_minutes) {
+      const h = Math.floor(booking.duration_minutes / 60);
+      const m = booking.duration_minutes % 60;
+      return h > 0 ? `${h}h${m > 0 ? ` ${m}min` : ""}` : `${m}min`;
+    }
+    return null;
+  })();
+
   const fields = [
     { label: "Client", value: booking.client_name },
     { label: "Email", value: booking.client_email },
@@ -43,11 +53,15 @@ export default async function BookingDetailPage({
         : null,
     },
     { label: "Time", value: booking.event_time ? booking.event_time.slice(0, 5) : null },
-    { label: "Location", value: booking.location },
+    { label: "Duration", value: durationLabel },
     {
-      label: "Price",
-      value: booking.price ? `$${booking.price}` : null,
+      label: "People",
+      value: booking.num_people
+        ? `${booking.num_people} people${booking.num_brides ? ` (${booking.num_brides} bride)` : ""}`
+        : null,
     },
+    { label: "Location", value: booking.location },
+    { label: "Price", value: booking.price ? `$${booking.price}` : null },
     {
       label: "Deposit",
       value: booking.deposit_amount
@@ -104,7 +118,9 @@ export default async function BookingDetailPage({
               className="bg-white border border-stone-100 rounded-xl p-4 space-y-2"
             >
               <div className="flex items-center gap-2">
-                <span className="text-lg">{c.file_type === "pdf" ? "📄" : "🖼"}</span>
+                {c.file_type === "pdf"
+                  ? <IconDocument className="w-4 h-4 text-stone-400" />
+                  : <IconPhoto className="w-4 h-4 text-stone-400" />}
                 <span className="text-sm font-medium text-stone-800">{c.file_name}</span>
               </div>
               {c.extracted_data && (
@@ -124,7 +140,11 @@ export default async function BookingDetailPage({
         </div>
       )}
 
-      <BookingActions bookingId={booking.id} hasCalendarEvent={!!booking.google_calendar_event_id} />
+      <BookingActions
+        bookingId={booking.id}
+        hasCalendarEvent={!!booking.google_calendar_event_id}
+        currentStatus={booking.status}
+      />
     </div>
   );
 }

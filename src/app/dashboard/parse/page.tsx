@@ -147,16 +147,20 @@ export default function ParsePage() {
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
           {file ? (
-            <div>
-              <p className="text-2xl mb-2">{file.type === "application/pdf" ? "📄" : "🖼"}</p>
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-stone-500 uppercase tracking-widest">
+                {file.type === "application/pdf" ? "PDF" : "Image"}
+              </p>
               <p className="text-sm font-medium text-stone-800">{file.name}</p>
-              <p className="text-xs text-stone-400 mt-1">Tap to change</p>
+              <p className="text-xs text-stone-400">Tap to change</p>
             </div>
           ) : (
-            <div>
-              <p className="text-3xl mb-2">📎</p>
+            <div className="space-y-1">
+              <div className="w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center mx-auto mb-2">
+                <span className="text-stone-400 text-sm">↑</span>
+              </div>
               <p className="text-sm font-medium text-stone-700">Tap to upload</p>
-              <p className="text-xs text-stone-400 mt-1">PDF or image (PNG, JPG)</p>
+              <p className="text-xs text-stone-400">PDF or image (PNG, JPG)</p>
             </div>
           )}
         </div>

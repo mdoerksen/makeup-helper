@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json();
 
-  const { data, error } = await supabase
+    const { data, error } = await supabase
     .from("bookings")
     .insert({
       user_id: userId,
@@ -25,6 +25,9 @@ export async function POST(req: NextRequest) {
       notes: body.notes || null,
       status: body.status ?? "confirmed",
       gmail_thread_id: body.gmail_thread_id || null,
+      num_people: body.num_people ? parseInt(body.num_people) : null,
+      num_brides: body.num_brides ? parseInt(body.num_brides) : null,
+      duration_minutes: body.duration_minutes ? parseInt(body.duration_minutes) : null,
     })
     .select()
     .single();

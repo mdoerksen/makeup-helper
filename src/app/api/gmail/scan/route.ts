@@ -6,12 +6,26 @@ import OpenAI from "openai";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-const BOOKING_CLASSIFIER = `You are helping a makeup artist manage their inbox.
+const BOOKING_CLASSIFIER = `You are helping a professional makeup artist manage her client inbox.
 Given an email subject and snippet, answer with a single JSON object:
 { "is_booking_related": boolean, "needs_reply": boolean }
 
-"is_booking_related" = true if the email is about a booking, appointment, inquiry, contract, or client.
-"needs_reply" = true if the last message in the thread was from a client (not the makeup artist) and hasn't been replied to.
+"is_booking_related" = true if the email could be about:
+- Any makeup booking or inquiry (bridal, wedding, engagement, bridesmaid, elopement)
+- Graduation, prom, or school event makeup
+- Special occasion makeup (birthday, anniversary, gala, party, photoshoot, editorial)
+- A signed contract or booking form from a client
+- A client asking about availability, pricing, or services
+- A follow-up about an existing booking (date, time, location, schedule)
+- Any email where someone is asking to book or has already booked makeup services
+- Deposit or payment confirmation related to a booking
+
+"is_booking_related" = false for:
+- Spam, newsletters, promotions, brand deals
+- Supplier or product emails
+- General business admin unrelated to a specific client booking
+
+"needs_reply" = true if the last message was from a client and hasn't been replied to yet.
 
 Only return JSON.`;
 

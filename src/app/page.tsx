@@ -9,13 +9,13 @@ export default async function Home() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center bg-stone-50 px-6">
       <div className="max-w-sm w-full text-center space-y-8">
-        <div className="space-y-2">
-          <div className="text-4xl">💄</div>
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900">
-            Makeup Assistant
+        <div className="space-y-3">
+          <p className="text-stone-300 tracking-widest text-lg font-light">✦</p>
+          <h1 className="text-2xl font-semibold tracking-widest text-stone-900 uppercase">
+            Glam Planner
           </h1>
-          <p className="text-stone-500 text-sm leading-relaxed">
-            Your inbox, contracts, and calendar — organized in one place.
+          <p className="text-stone-400 text-sm leading-relaxed">
+            Your inbox, contracts, and calendar — all in one place.
           </p>
         </div>
 

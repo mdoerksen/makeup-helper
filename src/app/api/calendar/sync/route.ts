@@ -33,13 +33,25 @@ export async function POST(req: NextRequest) {
   const startTime = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
   const startDateTime = `${startDate}T${startTime}:00`;
 
-  const endH = String(h + 2).padStart(2, "0");
-  const endDateTime = `${startDate}T${endH}:${String(m).padStart(2, "0")}:00`;
+  // Use stored duration if available, otherwise calculate from people count, default 60 min
+  let durationMinutes = booking.duration_minutes ?? 60;
+  if (!booking.duration_minutes && booking.num_people) {
+    const brides = booking.num_brides ?? 0;
+    const others = booking.num_people - brides;
+    durationMinutes = brides * 60 + others * 45;
+  }
+
+  const totalMinutes = m + durationMinutes;
+  const endH = String(h + Math.floor(totalMinutes / 60)).padStart(2, "0");
+  const endM = String(totalMinutes % 60).padStart(2, "0");
+  const endDateTime = `${startDate}T${endH}:${endM}:00`;
 
   const eventBody = {
-    summary: `${booking.client_name ?? "Client"} — ${booking.service_type ?? "Makeup"}`,
+      summary: `${booking.client_name ?? "Client"}${booking.service_type ? ` — ${booking.service_type}` : " — Makeup"}`,
     description: [
       booking.service_type ? `Service: ${booking.service_type}` : null,
+      booking.num_people ? `People: ${booking.num_people}${booking.num_brides ? ` (including ${booking.num_brides} bride)` : ""}` : null,
+      `Duration: ${durationMinutes} min`,
       booking.client_email ? `Email: ${booking.client_email}` : null,
       booking.client_phone ? `Phone: ${booking.client_phone}` : null,
       booking.price ? `Price: $${booking.price}` : null,

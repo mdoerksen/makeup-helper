@@ -9,20 +9,29 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const pdf = require("pdf-parse");
 
-const SYSTEM_PROMPT = `You are a booking assistant for a makeup artist. Extract booking details from the provided text.
+const SYSTEM_PROMPT = `You are a booking assistant for a makeup artist (makeup only, no hair).
 
-Return a JSON object (use null for anything not found):
+Duration rules:
+- Bride: 60 minutes
+- Each bridesmaid or mother: 45 minutes
+- If no bride mentioned, all people are 45 min each
+- Total duration = (num_brides × 60) + (remaining × 45)
+
+Extract booking details and return a JSON object (use null for anything not found):
 {
   "client_name": string | null,
   "client_email": string | null,
   "client_phone": string | null,
-  "service_type": string | null,
-  "event_date": string | null,     // ISO format: YYYY-MM-DD
-  "event_time": string | null,     // 24h format: HH:MM
+  "service_type": string | null,      // e.g. "Bridal makeup", "Special occasion makeup"
+  "event_date": string | null,         // ISO format: YYYY-MM-DD
+  "event_time": string | null,         // 24h format: HH:MM — START time for makeup
   "location": string | null,
-  "price": string | null,          // numeric string only e.g. "350"
+  "price": string | null,              // numeric string only e.g. "350"
   "deposit_amount": string | null,
-  "notes": string | null
+  "num_people": number | null,         // total people getting makeup
+  "num_brides": number | null,         // number of brides (usually 0 or 1)
+  "duration_minutes": number | null,   // calculated total duration in minutes
+  "notes": string | null               // full timeline if provided, ready-by time, special requests
 }
 
 Only return valid JSON.`;
@@ -152,6 +161,9 @@ export async function POST() {
           notes: extracted.notes ?? null,
           status,
           gmail_thread_id: thread.gmail_thread_id,
+          num_people: extracted.num_people ?? null,
+          num_brides: extracted.num_brides ?? null,
+          duration_minutes: extracted.duration_minutes ?? null,
         })
         .select()
         .single();
