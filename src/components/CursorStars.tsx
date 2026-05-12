@@ -44,7 +44,7 @@ export function CursorStars() {
       createStar(e.clientX, e.clientY);
     }
 
-    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMouseMove);
   }, []);
 

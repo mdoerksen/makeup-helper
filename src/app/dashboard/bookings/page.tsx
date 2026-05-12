@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Booking } from "@/lib/supabase";
 import { Pagination } from "@/components/Pagination";
 
@@ -39,14 +40,21 @@ export default function BookingsPage() {
 
   return (
     <div className="space-y-6 fade-up">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="k-page-title">YOUR CLIENT LINEUP</h1>
-          <p className="font-vt323 text-lg k-muted mt-0.5">
-            {upcomingConfirmed.length + upcomingPending.length} upcoming · {bookings.length} total
-          </p>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-end gap-3">
+          {/* Polaroid-style image frame */}
+          <div className="k-img-frame shrink-0 select-none pointer-events-none" style={{ transform: "rotate(-3deg)" }}>
+            <Image src="/miku-bunny.png" alt="" width={60} height={75} style={{ width: "60px", height: "auto", borderRadius: "0.4rem" }} priority sizes="60px" />
+            <span className="k-img-frame-caption">lineup ✦</span>
+          </div>
+          <div>
+            <h1 className="k-page-title">YOUR CLIENT LINEUP</h1>
+            <p className="font-vt323 text-lg k-muted mt-0.5">
+              {upcomingConfirmed.length + upcomingPending.length} upcoming · {bookings.length} total
+            </p>
+          </div>
         </div>
-        <Link href="/dashboard/bookings/new" className="k-btn k-btn-xs font-medium">+ Add</Link>
+        <Link href="/dashboard/bookings/new" className="k-btn k-btn-xs font-medium shrink-0">+ Add</Link>
       </div>
 
       {loading && (
@@ -111,7 +119,13 @@ function BookingRow({ b, muted = false }: { b: Booking; muted?: boolean }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium k-text truncate">{b.client_name ?? "Unknown client"}</p>
-          <p className="text-xs k-dim truncate">{b.service_type ?? "Service TBD"}</p>
+          {b.service_type ? (
+            <span className="font-vt323 text-sm" style={{ color: "var(--teal)", opacity: 0.8 }}>
+              #{b.service_type.toLowerCase().replace(/\s+/g, "")}
+            </span>
+          ) : (
+            <span className="text-xs k-dim">#servicetbd</span>
+          )}
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <span className={badgeClass}>{b.status}</span>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 type Booking = {
   id: string; client_name: string | null; service_type: string | null;
@@ -46,9 +47,15 @@ export default function DepositsPage() {
 
   return (
     <div className="space-y-6 fade-up">
-      <div>
-        <h1 className="k-page-title">THE BAG CHECK ✦</h1>
-        <p className="font-vt323 text-lg k-muted mt-0.5">who has paid and who... hasn&apos;t</p>
+      <div className="flex items-end justify-between gap-2">
+        <div>
+          <h1 className="k-page-title">THE BAG CHECK ✦</h1>
+          <p className="font-vt323 text-lg k-muted mt-0.5">who has paid and who... hasn&apos;t</p>
+        </div>
+        <div className="k-img-frame shrink-0 select-none pointer-events-none" style={{ transform: "rotate(2deg)" }}>
+          <Image src="/kawaii-girl.png" alt="" width={52} height={72} style={{ width: "52px", height: "auto", borderRadius: "0.4rem" }} priority sizes="52px" />
+          <span className="k-img-frame-caption">the bag ♡</span>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">

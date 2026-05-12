@@ -39,11 +39,6 @@ export default async function Home() {
         ))}
       </div>
 
-      {/* Miku — bottom right */}
-      <div className="absolute bottom-8 right-0 pointer-events-none select-none z-0 hidden sm:block">
-        <Image src="/miku-bunny.png" alt="" width={220} height={280} className="float" style={{ filter: "drop-shadow(0 4px 24px rgba(244,114,182,0.25))" }} />
-      </div>
-
       {/* Main card */}
       <div className="k-card float relative z-10 w-full max-w-sm text-center space-y-7 p-8">
         <span className="absolute top-3 left-3 text-xs k-teal opacity-50">✧</span>

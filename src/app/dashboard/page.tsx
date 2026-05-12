@@ -1,7 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
-import Image from "next/image";
 import { IconInbox, IconSparkle, IconCalendar } from "@/components/Icons";
 
 export default async function DashboardPage() {
@@ -23,25 +22,15 @@ export default async function DashboardPage() {
   const unreplied    = (threads ?? []).length;
 
   return (
-    <div className="space-y-5 fade-up">
-      <div className="flex items-end justify-between gap-2">
-        <div>
-          <h1 className="k-page-title">HEYY BESTIE ✦</h1>
-          <p className="font-vt323 text-lg k-muted mt-0.5">here&apos;s the tea for today</p>
-        </div>
-        <Image
-          src="/miku-cozy.png"
-          alt="cozy miku"
-          width={90}
-          height={90}
-          className="shrink-0 select-none pointer-events-none"
-          style={{ filter: "drop-shadow(0 2px 12px rgba(57,197,187,0.2))" }}
-        />
+    <div className="space-y-4 fade-up">
+      <div>
+        <h1 className="k-page-title">HEYY BESTIE ✦</h1>
+        <p className="font-vt323 text-lg k-muted mt-0.5">here&apos;s the tea for today</p>
       </div>
 
       {unreplied > 0 && (
         <Link href="/dashboard/inbox">
-          <div className="k-alert-warn flex items-center justify-between hover:opacity-90 transition-opacity">
+          <div className="k-alert-warn flex items-center justify-between hover:opacity-90 transition-opacity mb-4">
             <div>
               <p className="text-sm font-medium" style={{ color: "#9d174d" }}>
                 ghosting alert — {unreplied} email{unreplied !== 1 ? "s" : ""} need a reply
