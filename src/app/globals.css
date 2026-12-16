@@ -343,6 +343,6 @@ body {
 .twinkle-fast  { animation: twinkle 1.2s ease-in-out infinite; }
 .float         { animation: float 3s ease-in-out infinite; }
 .glow-border   { animation: glowPulse 2.5s ease-in-out infinite; }
-.ticker-track  { animation: ticker 18s linear infinite; }
+.ticker-track  { animation: ticker 60s linear infinite; }
 .fade-up       { animation: fadeUp 0.4s ease-out both; }
 .blink         { animation: blink 1.1s step-end infinite; }

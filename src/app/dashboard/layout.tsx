@@ -44,7 +44,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Ticker strip */}
       <div className="overflow-hidden py-1.5" style={{ background: "rgba(255,255,255,0.5)", borderBottom: "1px solid rgba(244,114,182,0.15)" }}>
         <div className="ticker-track whitespace-nowrap font-vt323 text-sm" style={{ display: "inline-block", color: "var(--pink)", opacity: 0.7 }}>
-          {Array(2).fill("♡ miku makeup ♡ · ✦ your clients, your calendar, your way ✦ · ♪ bookings sorted, bestie ♪ · ☆ inbox zero is a vibe ☆ · ♡ stay glam ♡ · ✿ miku makeup ✿ · ").join("")}
+          {Array(2).fill("♡ miku makeup ♡ · ✦ kiriko main forever ✦ · ☆ nesta is the best cat in the world ☆ · ♪ ashe and bob are an iconic duo ♪ · ♡ iced coffee is not optional ♡ · ✿ julian is literally the sweetest ✿ · ☆ miffy said be soft and kind ☆ · ✦ kiriko kunai never misses ✦ · ♡ iced matcha counts as hydration ♡ · ♪ nesta probably knocked something over just now ♪ · ☆ ashe said slay and i agree ☆ · ✿ miffy is a whole lifestyle ✿ · ♡ julian appreciation moment ♡ · ✦ stay glam bestie ✦ · ").join("")}
         </div>
       </div>
 

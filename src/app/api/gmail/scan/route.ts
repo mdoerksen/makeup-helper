@@ -70,13 +70,31 @@ export async function POST() {
   const profile = await gmail.users.getProfile({ userId: "me" });
   const myEmail = profile.data.emailAddress ?? "";
 
-  const threadsRes = await gmail.users.threads.list({
-    userId: "me",
-    maxResults: 200,
-    labelIds: ["INBOX"],
-  });
+  // Search all mail (not just inbox) for anything makeup/booking related
+  // Using Gmail's own search avoids the fixed-count limit problem
+  const SEARCH_QUERY = [
+    "after:2025/01/01",
+    "-in:spam -in:trash",
+    "(makeup OR bridal OR bride OR bridesmaid OR wedding OR elopement",
+    "OR graduation OR prom OR photoshoot OR editorial OR gala",
+    "OR contract OR booking OR \"book you\" OR \"looking to book\"",
+    "OR deposit OR payment OR availability OR pricing OR schedule)",
+  ].join(" ");
 
-  const threadItems = threadsRes.data.threads ?? [];
+  // Paginate through all matching threads (up to 1000)
+  const threadItems: { id?: string | null; snippet?: string | null }[] = [];
+  let pageToken: string | undefined;
+  do {
+    const page = await gmail.users.threads.list({
+      userId: "me",
+      maxResults: 500,
+      q: SEARCH_QUERY,
+      pageToken,
+    });
+    threadItems.push(...(page.data.threads ?? []));
+    pageToken = page.data.nextPageToken ?? undefined;
+  } while (pageToken && threadItems.length < 1000);
+
   let processed = 0;
   let saved = 0;
 
@@ -130,7 +148,8 @@ export async function POST() {
       }
       const hasContract = allAttachments.length > 0;
 
-      // Classify with AI
+      // Gmail search already filtered for booking keywords, so we trust it
+      // AI is only used to determine needs_reply
       const classification = await openai.chat.completions.create({
         model: "gpt-4o-mini",
         messages: [
@@ -142,7 +161,7 @@ export async function POST() {
       });
 
       const cls = JSON.parse(classification.choices[0].message.content ?? "{}");
-      if (!cls.is_booking_related) continue;
+      // Don't skip on is_booking_related=false — Gmail search already confirmed relevance
 
       await supabase.from("email_threads").insert({
         user_id: userId,
